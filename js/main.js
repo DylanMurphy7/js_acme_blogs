@@ -66,3 +66,78 @@ function deleteChildElements(parentElement) {
     return parentElement;
 }
 
+// Function 6
+function addButtonListeners() {
+    const buttons = document.querySelectorAll("main button");
+
+    for (const button of buttons) {
+        const postId = button.dataset.postId;
+
+        if (postId) {
+            button.commentListener = function(event) {
+                toggleComments(event, postId);
+            };
+
+            button.addEventListener("click", button.commentListener);
+        }
+    }
+
+    return buttons;
+}
+
+// Function 7
+function removeButtonListeners() {
+    const buttons = document.querySelectorAll("main button");
+
+    for (const button of buttons) {
+        const postId = button.dataset.postId;
+
+        if (postId) {
+            button.removeEventListener("click", button.commentListener);
+        }
+    }
+
+    return buttons;
+}
+
+// Function 8
+function createComments(comments) {
+    const fragment = document.createDocumentFragment();
+
+    for (const comment of comments) {
+        const article = document.createElement("article");
+        const title = createElemWithText("h3", comment.name);
+        const body = createElemWithText("p", comment.body);
+        const email = createElemWithText("p", `From: ${comment.email}`);
+
+        article.append(title, body, email);
+        fragment.append(article);
+    }
+
+    return fragment;
+}
+
+// Function 9
+function populateSelectMenu(users) {
+    const selectMenu = document.querySelector("#selectMenu");
+    const options = createSelectOptions(users);
+
+    for (const option of options) {
+        selectMenu.append(option);
+    }
+
+    return selectMenu;
+}
+
+// Function 10
+async function getUsers() {
+    try {
+        const response = await fetch("https://jsonplaceholder.typicode.com/users");
+        const users = await response.json();
+
+        return users;
+    } catch (error) {
+        console.log(error);
+    }
+}
+
