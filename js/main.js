@@ -141,3 +141,143 @@ async function getUsers() {
     }
 }
 
+// Function 11
+async function getUserPosts(userId) {
+    try {
+        const response = await fetch(`https://jsonplaceholder.typicode.com/posts?userId=${userId}`);
+        const posts = await response.json();
+
+        return posts;
+    } catch (error) {
+        console.log(error);
+    }
+}
+
+// Function 12
+async function getUser(userId) {
+    try {
+        const response = await fetch(`https://jsonplaceholder.typicode.com/users/${userId}`);
+        const user = await response.json();
+
+        return user;
+    } catch (error) {
+        console.log(error);
+    }
+}
+
+// Function 13
+async function getPostComments(postId) {
+    try {
+        const response = await fetch(`https://jsonplaceholder.typicode.com/comments?postId=${postId}`);
+        const comments = await response.json();
+
+        return comments;
+    } catch (error) {
+        console.log(error);
+    }
+}
+
+// Function 14
+async function displayComments(postId) {
+    const section = document.createElement("section");
+    section.dataset.postId = postId;
+    section.classList.add("comments", "hide");
+
+    const comments = await getPostComments(postId);
+    const fragment = createComments(comments);
+
+    section.append(fragment);
+
+    return section;
+}
+
+// Function 15
+async function createPosts(posts) {
+    const fragment = document.createDocumentFragment();
+
+    for (const post of posts) {
+        const article = document.createElement("article");
+        const title = createElemWithText("h2", post.title);
+        const body = createElemWithText("p", post.body);
+        const postId = createElemWithText("p", `Post ID: ${post.id}`);
+
+        const author = await getUser(post.userId);
+        const authorInfo = createElemWithText("p", `Author: ${author.name} with ${author.company.name}`);
+        const catchPhrase = createElemWithText("p", author.company.catchPhrase);
+
+        const button = createElemWithText("button", "Show Comments");
+        button.dataset.postId = post.id;
+
+        const section = await displayComments(post.id);
+
+        article.append(title, body, postId, authorInfo, catchPhrase, button, section);
+        fragment.append(article);
+    }
+
+    return fragment;
+}
+
+// Function 16
+async function displayPosts(posts) {
+    const main = document.querySelector("main");
+    let element;
+
+    if (posts) {
+        element = await createPosts(posts);
+    } else {
+        element = createElemWithText("p", "Select an Employee to display their posts.", "default-text");
+    }
+
+    main.append(element);
+
+    return element;
+}
+
+// Function 17
+function toggleComments(event, postId) {
+    event.target.listener = true;
+
+    const section = toggleCommentSection(postId);
+    const button = toggleCommentButton(postId);
+
+    return [section, button];
+}
+
+// Function 18
+async function refreshPosts(posts) {
+    const removeButtons = removeButtonListeners();
+    const main = deleteChildElements(document.querySelector("main"));
+    const fragment = await displayPosts(posts);
+    const addButtons = addButtonListeners();
+
+    return [removeButtons, main, fragment, addButtons];
+}
+
+// Function 19
+async function selectMenuChangeEventHandler(event) {
+    event.target.disabled = true;
+
+    const userId = event.target.value || 1;
+    const posts = await getUserPosts(userId);
+    const refreshPostsArray = await refreshPosts(posts);
+
+    event.target.disabled = false;
+
+    return [userId, posts, refreshPostsArray];
+}
+
+// Function 20
+async function initPage() {
+    const users = await getUsers();
+    const select = populateSelectMenu(users);
+
+    return [users, select];
+}
+
+// Function 21
+function initApp() {
+    initPage();
+
+    const selectMenu = document.querySelector("#selectMenu");
+    selectMenu.addEventListener("change", selectMenuChangeEventHandler);
+}
