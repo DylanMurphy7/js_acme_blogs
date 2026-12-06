@@ -30,6 +30,10 @@ function createSelectOptions(users) {
 
 // Function 3
 function toggleCommentSection(postId) {
+    if (postId === undefined) {
+        return undefined;
+    }
+
     const section = document.querySelector(`section[data-post-id="${postId}"]`);
 
     if (section) {
@@ -41,6 +45,10 @@ function toggleCommentSection(postId) {
 
 // Function 4
 function toggleCommentButton(postId) {
+    if (postId === undefined) {
+        return undefined;
+    }
+
     const button = document.querySelector(`button[data-post-id="${postId}"]`);
 
     if (button) {
@@ -56,6 +64,9 @@ function toggleCommentButton(postId) {
 
 // Function 5
 function deleteChildElements(parentElement) {
+    if (!(parentElement instanceof HTMLElement)) {
+        return undefined;
+    }
     let child = parentElement.lastElementChild;
 
     while (child) {
@@ -102,6 +113,10 @@ function removeButtonListeners() {
 
 // Function 8
 function createComments(comments) {
+    if (!comments) {
+        return undefined;
+    }
+
     const fragment = document.createDocumentFragment();
 
     for (const comment of comments) {
@@ -119,6 +134,10 @@ function createComments(comments) {
 
 // Function 9
 function populateSelectMenu(users) {
+    if (!users) {
+        return undefined;
+    }
+
     const selectMenu = document.querySelector("#selectMenu");
     const options = createSelectOptions(users);
 
@@ -143,6 +162,10 @@ async function getUsers() {
 
 // Function 11
 async function getUserPosts(userId) {
+    if (userId === undefined) {
+        return undefined;
+    }
+    
     try {
         const response = await fetch(`https://jsonplaceholder.typicode.com/posts?userId=${userId}`);
         const posts = await response.json();
@@ -155,6 +178,10 @@ async function getUserPosts(userId) {
 
 // Function 12
 async function getUser(userId) {
+    if (userId === undefined) {
+        return undefined;
+    }
+
     try {
         const response = await fetch(`https://jsonplaceholder.typicode.com/users/${userId}`);
         const user = await response.json();
@@ -167,6 +194,10 @@ async function getUser(userId) {
 
 // Function 13
 async function getPostComments(postId) {
+    if (postId === undefined) {
+        return undefined;
+    }
+
     try {
         const response = await fetch(`https://jsonplaceholder.typicode.com/comments?postId=${postId}`);
         const comments = await response.json();
@@ -179,6 +210,10 @@ async function getPostComments(postId) {
 
 // Function 14
 async function displayComments(postId) {
+    if (postId === undefined) {
+        return undefined;
+    }
+
     const section = document.createElement("section");
     section.dataset.postId = postId;
     section.classList.add("comments", "hide");
@@ -193,6 +228,10 @@ async function displayComments(postId) {
 
 // Function 15
 async function createPosts(posts) {
+    if (!posts) {
+        return undefined;
+    }
+
     const fragment = document.createDocumentFragment();
 
     for (const post of posts) {
@@ -235,6 +274,10 @@ async function displayPosts(posts) {
 
 // Function 17
 function toggleComments(event, postId) {
+    if (!event || !event.target || postId === undefined) {
+        return undefined;
+    }
+
     event.target.listener = true;
 
     const section = toggleCommentSection(postId);
@@ -245,6 +288,10 @@ function toggleComments(event, postId) {
 
 // Function 18
 async function refreshPosts(posts) {
+    if (!posts) {
+        return undefined;
+    }
+
     const removeButtons = removeButtonListeners();
     const main = deleteChildElements(document.querySelector("main"));
     const fragment = await displayPosts(posts);
@@ -255,13 +302,20 @@ async function refreshPosts(posts) {
 
 // Function 19
 async function selectMenuChangeEventHandler(event) {
-    event.target.disabled = true;
+    if (!event) {
+        return undefined;
+    }
 
-    const userId = event.target.value || 1;
+    const selectMenu = document.querySelector("#selectMenu");
+    selectMenu.disabled = true;
+
+    const selectedValue = event.target?.value;
+    const userId = Number(selectedValue) > 0 ? selectedValue : 1;
+
     const posts = await getUserPosts(userId);
     const refreshPostsArray = await refreshPosts(posts);
 
-    event.target.disabled = false;
+    selectMenu.disabled = false;
 
     return [userId, posts, refreshPostsArray];
 }
@@ -281,3 +335,6 @@ function initApp() {
     const selectMenu = document.querySelector("#selectMenu");
     selectMenu.addEventListener("change", selectMenuChangeEventHandler);
 }
+
+// Start the application
+document.addEventListener("DOMContentLoaded", initApp);
